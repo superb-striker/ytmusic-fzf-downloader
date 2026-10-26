@@ -23,7 +23,7 @@ For artists, it fetches their **entire** catalog (not just the ~25-item preview 
 - Downloads only the tracks selected from an album/single
 - Downloads best-quality audio with embedded metadata + cover art via `yt-dlp`
 - Albums are saved under `Artist/Album/`; standalone songs and artist-mode singles go under `Artist/Singles/`
-- Optional `--link-features` creates relative symlinks under collaborating performers without duplicating audio
+- Optional `link-features` configured in `config.ini` creates relative symlinks under collaborating performers without duplicating audio
 - Downloaded album/single tracks preserve their **original track numbers** (`01`, `02`, `05`, etc.), even when only a subset of tracks is selected
 
 ## Project layout
@@ -135,11 +135,7 @@ ytmpnd album "In Rainbows"
 ytmpnd song "Everything In Its Right Place"
 ```
 
-Add `--force` to bypass this tool's duplicate check for video IDs already found under your `music_dir` (by default `~/Music/`):
-
-```bash
-ytmpnd --force song "Everything In Its Right Place"
-```
+Add `force = True` in `config.ini` to bypass this tool's duplicate check for video IDs already found under your `music_dir` (by default `~/Music/`):
 
 This only bypasses the tool's check; `yt-dlp` may still skip a file that already exists at the output path.
 
@@ -152,13 +148,7 @@ mode use their release artist and share that artist's `Singles/` directory.
 Artist, album, and track names are sanitized for use as filesystem components.
 Missing artist metadata falls back to `Unknown Artist`.
 
-Add `--link-features` to create links for additional performers:
-
-```bash
-ytmpnd album "Album Name" --link-features
-ytmpnd song "Song Name" --link-features
-ytmpnd artist "Artist Name" --link-features
-```
+Add `link-features = True` in `config.ini` file to create links for additional performers:
 
 ```text
 Music/
@@ -173,7 +163,7 @@ Music/
 
 When available, `get_song_credits()`'s `performed_by` list determines feature links;
 missing/empty credits or failed requests fall back to the track's artist list.
-Credits requests only run with `--link-features` and never change canonical placement.
+Credits requests only run when `link-features` is set to `True` in `config.ini` and never change canonical placement.
 Duplicate performer paths and the canonical artist are excluded.
 
 Links use the final audio filename, including original album track numbers. Correct
@@ -201,7 +191,7 @@ Tagging failures keep the ID in the filename. Existing downloads are not renamed
 Duplicate detection searches real audio files throughout `music_dir`, ignoring
 feature symlinks, thumbnails, and partial downloads. Older
 files are reused in their existing locations; this change does not migrate an
-existing library. `--force` bypasses this check, but yt-dlp may still skip an existing
+existing library. If `force = True` in `config.ini`, it bypasses this check, but yt-dlp may still skip an existing
 output file.
 
 ### Artist mode

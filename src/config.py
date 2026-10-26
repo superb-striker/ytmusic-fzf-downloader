@@ -10,6 +10,7 @@ cfg.read_dict({
     "audio" : {"format" : "best", "quality" : "0"},
     "video" : {"keep" : "False"},
     "embed" : {"thumbnail" : "True", "metadata" : "True"},
+    "organise" : {"force" : "True", "link_features" : "True"},
 })
 
 cfg.read(Path.home() / ".config" / "ytmpnd" / "config.ini")
@@ -21,3 +22,5 @@ audio_quality = cfg["audio"]["quality"]
 keep_video = cfg.getboolean("video", "keep")
 embed_thumbnail = cfg.getboolean("embed", "thumbnail")
 embed_metadata = cfg.getboolean("embed", "metadata")
+force = cfg.getboolean("organise", "force")
+link_features = cfg.getboolean("organise", "link_features")
