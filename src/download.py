@@ -51,6 +51,25 @@ def is_already_downloaded(video_id):
     return find_downloaded(video_id) is not None
 
 
+def remove_filename_id(source, video_id):
+    """Remove our filename suffix without overwriting another track."""
+    stem = source.stem.removesuffix(f" [{video_id}]")
+    if stem == source.stem:
+        return source
+    number = 1
+    while True:
+        suffix = f" ({number})" if number > 1 else ""
+        destination = source.with_name(f"{stem}{suffix}{source.suffix}")
+        try:
+            # Creating a hard link fails if the destination already exists.
+            os.link(source, destination)
+        except FileExistsError:
+            number += 1
+            continue
+        source.unlink()
+        return destination
+
+
 common_args = [
     "yt-dlp",
     "-x",
@@ -134,9 +153,12 @@ def _download_track(track, directory, canonical_artist, collection, force, link_
                         source = candidate.resolve()
         if source:
             try:
-                write_youtube_id(source, video_id)
+                if write_youtube_id(source, video_id):
+                    if read_youtube_id(source) != video_id:
+                        raise ValueError("YouTube ID tag could not be verified")
+                    source = remove_filename_id(source, video_id)
             except (MutagenError, OSError, ValueError) as error:
-                print(f"Could not store YouTube ID in {source}: {error}")
+                print(f"Could not finish tagging or naming {source}: {error}")
     if link_features and source:
         link_performers(track, source, canonical_artist, collection)
 

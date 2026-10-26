@@ -163,12 +163,12 @@ ytmpnd artist "Artist Name" --link-features
 ```text
 Music/
 ├── Primary Artist/
-│   ├── Album/05.Track [video-id].opus
-│   └── Singles/Song [video-id].opus
+│   ├── Album/05.Track.opus
+│   └── Singles/Song.opus
 └── Guest Artist/
     └── Features/
-        ├── Album/05.Track [video-id].opus -> ../../../Primary Artist/Album/05.Track [video-id].opus
-        └── Singles/Song [video-id].opus -> ../../../Primary Artist/Singles/Song [video-id].opus
+        ├── Album/05.Track.opus -> ../../../Primary Artist/Album/05.Track.opus
+        └── Singles/Song.opus -> ../../../Primary Artist/Singles/Song.opus
 ```
 
 When available, `get_song_credits()`'s `performed_by` list determines feature links;
@@ -193,8 +193,10 @@ Mutagen updates the ID while preserving other tags.
 
 If tagging fails, the download is retained and a message is printed. Duplicate
 detection reads the ID first, falling back to `[video-id]`
-filenames when no readable ID tag is available. Filenames retain the ID for
-compatibility with other formats and older downloads.
+filenames when no readable ID tag is available. New downloads remove the ID from
+the filename only after the stored tag is read back successfully. If the clean
+filename already exists, a numeric suffix is added instead of overwriting it.
+Tagging failures keep the ID in the filename. Existing downloads are not renamed.
 
 Duplicate detection searches real audio files throughout `music_dir`, ignoring
 feature symlinks, thumbnails, and partial downloads. Older
