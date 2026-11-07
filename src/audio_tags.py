@@ -30,12 +30,13 @@ def write_youtube_id(path, video_id):
     audio = handler(path)
     if audio.tags is None:
         audio.add_tags()
-    if extension in {".mp3", ".wav"}:
-        audio.tags.add(TXXX(encoding=3, desc="YOUTUBE_ID", text=[video_id]))
-    elif extension == ".m4a":
-        audio[MP4_KEY] = [MP4FreeForm(video_id.encode("utf-8"))]
     else:
-        audio["YOUTUBE_ID"] = [video_id]
+        if extension in {".mp3", ".wav"}:
+            audio.tags.add(TXXX(encoding=3, desc="YOUTUBE_ID", text=[video_id]))
+        elif extension == ".m4a":
+            audio[MP4_KEY] = [MP4FreeForm(video_id.encode("utf-8"))]
+        else:
+            audio["YOUTUBE_ID"] = [video_id]
     audio.save()
     return True
 
