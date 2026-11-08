@@ -1,5 +1,6 @@
 import sys
-from textwrap import dedent
+
+import questionary
 
 from download import primary_artist
 from metadata import _album_text, _artists_text, _metadata, _thumbnail_url
@@ -41,28 +42,24 @@ def get_all_songs(artist):
 def get_all_albums(artist):
     albums_section = artist.get("albums", {})
     if albums_section.get("browseId"):
-        prompt_for_order = dedent('''
-        How would you like the list of albums to be returned?
-        1> By Recency
-        2> Popularity
-        3> Alphabetical order
-        4> No preference
-        Select an option. Type 1 or 2 or 3 or 4 to choose: 
-        ''')
-        order_num = 5
-        while order_num > 4 or order_num < 1:
-            try:
-                order_num = int(input(prompt_for_order))
-            except ValueError:
-                order_num = 5
-            if order_num > 4 or order_num < 1:
-                print("Please enter a valid choice.\n ")
+        sort_choices = ["Recent first", "Popular first", "A-Z", "Don't care"]
+        chosen = questionary.select(
+            "How would you like the album list to be sorted?",
+            choices = sort_choices,
+            instruction = "(Use arrow or j/k keys)",
+            qmark = "-",
+            use_arrow_keys = True,
+            use_jk_keys = True
+        ).ask()
+        if chosen is None:
+            sys.exit(1)
+        order_idx = sort_choices.index(chosen)
         order_opts = ["Recency", "Popularity", "Alphabetical order", None]
         all_albums = yt.get_artist_albums(
             albums_section["browseId"],
             albums_section["params"],
             limit = None,
-            order = order_opts[order_num - 1] 
+            order = order_opts[order_idx] 
         )
     else:
         all_albums = albums_section.get("results", [])
@@ -85,25 +82,24 @@ def get_all_albums(artist):
 def get_all_singles(artist):
     singles_section = artist.get("singles", {})
     if singles_section.get("browseId"):
-        prompt_for_order = dedent('''
-        How would you like the list of singles to be returned?
-        1> By Recency
-        2> Popularity
-        3> Alphabetical order
-        4> No preference
-        Select an option. Type 1 or 2 or 3 or 4 to choose: 
-        ''')
-        order_num = 5
-        while order_num > 4 or order_num < 1:
-            order_num = int(input(prompt_for_order))
-            if order_num > 4 or order_num < 1:
-                print("Please enter a valid choice.\n ")
+        sort_choices = ["Recent first", "Popular first", "A-Z", "Don't care"]
+        chosen = questionary.select(
+            "How would you like the album list to be sorted?",
+            choices = sort_choices,
+            instruction = "(Use arrow or j/k keys)",
+            qmark = "-",
+            use_arrow_keys = True,
+            use_jk_keys = True
+        ).ask()
+        if chosen is None:
+            sys.exit(1)
+        order_idx = sort_choices.index(chosen)
         order_opts = ["Recency", "Popularity", "Alphabetical order", None]
         all_singles = yt.get_artist_albums(
             singles_section["browseId"],
             singles_section["params"],
             limit = None,
-            order = order_opts[order_num - 1] 
+            order = order_opts[order_idx] 
         )
     else:
         all_singles = singles_section.get("results", [])
@@ -176,42 +172,28 @@ def get_items(category, query):
                 print(f"Did not find artist by the name: {query}")
                 sys.exit(1)
             artist = yt.get_artist(artist_hit["browseId"])
-            prompt_for_selection = dedent("""
-                What would you like to download?
-                1> Album
-                2> Single 
-                3> Song
-                Type 1, 2, 3 to choose. 
-                You can select multiple options by seperating them with commas like this: 1, 3 
-                Choose an option: 
-            """)
+            chosen = []
+            while len(chosen) == 0:
+                chosen = questionary.checkbox(
+                    f"What would you like to download from {artist["name"]}?",
+                    choices = [
+                        "Album",
+                        "Single",
+                        "Song"
+                    ],
+                    qmark = "-",
+                    instruction = "(Use arrow or j/k keys to move, <space> to select/deselect, <a> to select/deselect all)",
+                    use_arrow_keys = True,
+                    use_jk_keys = True,
+                ).ask()
+                if chosen is None:
+                    sys.exit(1)
             downloaders = {
-                1: get_all_albums,
-                2: get_all_singles,
-                3: get_all_songs,
+                "Album" : get_all_albums,
+                "Single" : get_all_singles,
+                "Song" : get_all_songs,
             }
-            while True:
-                raw_selection = input(prompt_for_selection)
-                try:
-                    chosen = [
-                        int(option.strip())
-                        for option in raw_selection.split(",")
-                    ]
-                except ValueError:
-                    print("Invalid input. Enter numbers such as 1, 2, or 1, 3.\n")
-                    continue
-                invalid_options = set(chosen) - downloaders.keys()
-                if invalid_options:
-                    print(
-                        f"Invalid option(s): {', '.join(map(str, sorted(invalid_options)))}"
-                    )
-                    print("Please choose only 1, 2, or 3.\n")
-                    continue
-                if not chosen:
-                    print("Please select at least one option.\n")
-                    continue
-                break
-            for option in dict.fromkeys(chosen):
+            for option in chosen:
                 items.extend(downloaders[option](artist))
         case "song":
             songs = yt.search(query, filter="songs", limit=10)
