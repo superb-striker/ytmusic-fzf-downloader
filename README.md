@@ -267,10 +267,12 @@ The numbering comes from each track's original `trackNumber`, rather than from t
 - `Deno` is used by `yt-dlp` as a JavaScript runtime for parts of YouTube's extraction process and should be available on your PATH.
 - Downloading copyrighted audio may violate YouTube's Terms of Service and copyright law depending on your jurisdiction and use case - use responsibly.
 
-## License
-
-MIT License - Copyright (c) 2026 Nipun Kothari  
 
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions and open issues to work on.
+
+
+## License
+
+MIT License - Copyright (c) 2026 Nipun Kothari  
