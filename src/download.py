@@ -96,8 +96,7 @@ def performers(track):
             if names:
                 return names
         except Exception:
-            # Unofficial API/network failures must not interrupt a successful download.
-            pass
+            print("\x1b[31m Encountered failure during credit resolution.\x1b[0m")
     return artist_names(track.get("artists"))
 
 
@@ -116,7 +115,7 @@ def link_performers(track, source, canonical_artist, collection):
                 continue
             link.unlink()
         elif link.exists():
-            print(f"Leaving existing file untouched: {link}")
+            print(f"\x1b[32m Leaving existing file untouched: {link} \x1b[0m")
             continue
         link.symlink_to(os.path.relpath(source, directory.resolve()))
 
@@ -126,7 +125,7 @@ def _download_track(track, directory, canonical_artist, collection, force, link_
     video_id = track.get("videoId") or track["id"]
     source = find_downloaded(video_id)
     if source and not force:
-        print(f"{track['title']} already downloaded")
+        print(f"\x1b[32m {track['title']} already downloaded. \x1b[0m")
     else:
         directory.mkdir(parents=True, exist_ok=True)
         title = sanitize(track["title"])
@@ -158,9 +157,10 @@ def _download_track(track, directory, canonical_artist, collection, force, link_
                         raise ValueError("YouTube ID tag could not be verified")
                     source = remove_filename_id(source, video_id)
             except (MutagenError, OSError, ValueError) as error:
-                print(f"Could not finish tagging or naming {source}: {error}")
+                print(f"\x1b[31m Could not finish tagging or naming {source}: {error} \x1b[0m")
     if link_features and source:
         link_performers(track, source, canonical_artist, collection)
+    return source
 
 
 def download_song(item, force, link_features=False):

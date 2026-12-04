@@ -4,6 +4,7 @@ import questionary
 
 from download import primary_artist
 from metadata import _album_text, _artists_text, _metadata, _thumbnail_url
+from style import style_settings
 from ytmusic_client import yt
 
 
@@ -49,7 +50,8 @@ def get_all_albums(artist):
             instruction = "(Use arrow or j/k keys)",
             qmark = "-",
             use_arrow_keys = True,
-            use_jk_keys = True
+            use_jk_keys = True,
+            style = style_settings,
         ).ask()
         if chosen is None:
             sys.exit(1)
@@ -84,12 +86,13 @@ def get_all_singles(artist):
     if singles_section.get("browseId"):
         sort_choices = ["Recent first", "Popular first", "A-Z", "Don't care"]
         chosen = questionary.select(
-            "How would you like the album list to be sorted?",
+            "How would you like the singles list to be sorted?",
             choices = sort_choices,
             instruction = "(Use arrow or j/k keys)",
             qmark = "-",
             use_arrow_keys = True,
-            use_jk_keys = True
+            use_jk_keys = True,
+            style = style_settings,
         ).ask()
         if chosen is None:
             sys.exit(1)
@@ -149,7 +152,7 @@ def get_items(category, query):
         case "album":
             albums = yt.search(query, filter="albums", limit=10)
             if len(albums) == 0:
-                print(f"Did not find any albums for this query: {query}")
+                print(f"\x1b[31m Did not find any albums for this query: {query} \x1b[0m")
                 sys.exit(1)
             for album in albums:
                 items.append(
@@ -169,7 +172,7 @@ def get_items(category, query):
             if search_results:
                 artist_hit = search_results[0]
             else:
-                print(f"Did not find artist by the name: {query}")
+                print(f"\x1b[31m Did not find artist by the name: {query} \x1b[0m")
                 sys.exit(1)
             artist = yt.get_artist(artist_hit["browseId"])
             chosen = []
@@ -185,6 +188,7 @@ def get_items(category, query):
                     instruction = "(Use arrow or j/k keys to move, <space> to select/deselect, <a> to select/deselect all)",
                     use_arrow_keys = True,
                     use_jk_keys = True,
+                    style = style_settings,
                 ).ask()
                 if chosen is None:
                     sys.exit(1)
@@ -198,7 +202,7 @@ def get_items(category, query):
         case "song":
             songs = yt.search(query, filter="songs", limit=10)
             if len(songs) == 0:
-                print(f"Did not find any songs for this query: {query}")
+                print(f"\x1b[31m Did not find any songs for this query: {query} \x1b[0m")
                 sys.exit(1)
             for s in songs:
                 song = yt.get_song(s["videoId"])["videoDetails"]
