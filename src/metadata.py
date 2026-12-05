@@ -29,11 +29,13 @@ def _album_text(value):
     return value if isinstance(value, str) else None
 
 
-def _metadata(item, *, artists=None, album=None, year=None, duration=None, thumbnail=None):
+def _metadata(item, *, artists=None, album=None, year=None, duration=None, author=None, thumbnail=None):
     """Keep only metadata values that are available for an fzf preview."""
     item["metadata"] = {
         key: value for key, value in {
             "title": item.get("title"),
+            "type": item.get("type"),
+            "author": author if author is not None else item.get("author"),
             "artists": _artists_text(artists),
             "album": album,
             "release year": year,
