@@ -27,6 +27,7 @@ else:
                 "Album",
                 "Artist",
                 "Song",
+                "Playlist"
             ],
             instruction = "(Use arrow or j/k keys)",
             qmark = "-",
@@ -39,14 +40,43 @@ else:
         category = category.lower()
 
 query = ""
-while query == "":
-    query = " ".join(sys.argv[2:]) or questionary.text(f"{category.capitalize()} name: ", qmark = "-").ask()
-    if query == "":
-        print("Please enter a valid name.")
-    elif query is None:
-        sys.exit(1)
+own = False
 
-items = browse.get_items(category, query)
+if category == "playlist":
+    own = questionary.confirm(
+        "Do you want to download a playlist created by you?",
+        default = False,
+        qmark = "-",
+        auto_enter = True,
+        style = style_settings,
+    ).ask()
+    if own and (not config.channel_selected or config.channel_id == ""):
+        print("\x1b[31m Please configure config.ini with a channel_id and set channel_selected to True. \x1b[0m")
+        sys.exit(1)
+    elif not own:
+        while query == "":
+            query = " ".join(sys.argv[2:]) or questionary.text(
+                                                message = f"{category.capitalize()} name: ",
+                                                qmark = "-",
+                                                style = style_settings,
+                                                ).ask()
+            if query == "":
+                print("\x1b[31m Please enter a valid name. \x1b[0m")
+            elif query is None:
+                sys.exit(1)
+else:
+    while query == "":
+        query = " ".join(sys.argv[2:]) or questionary.text(
+                                            message = f"{category.capitalize()} name: ",
+                                            qmark = "-",
+                                            style = style_settings,
+                                            ).ask()
+        if query == "":
+            print("\x1b[31m Please enter a valid name. \x1b[0m")
+        elif query is None:
+            sys.exit(1)
+
+items = browse.get_items(category, query, own)
 
 decide_and_download(category, items, config.force, config.link_features) 
 

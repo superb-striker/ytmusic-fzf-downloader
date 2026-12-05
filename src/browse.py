@@ -146,7 +146,7 @@ def get_tracks_from_album(album_id):
     return tracks, playlist_title, artist_name 
 
 
-def get_items(category, query):
+def get_items(category, query, own):
     items = []
     match category:
         case "album":
