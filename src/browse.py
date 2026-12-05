@@ -2,6 +2,7 @@ import sys
 
 import questionary
 
+import config
 from download import primary_artist
 from metadata import _album_text, _artists_text, _metadata, _thumbnail_url
 from style import style_settings
@@ -223,6 +224,50 @@ def get_items(category, query, own):
                     duration=song.get("length") or song.get("lengthSeconds") or s.get("duration"),
                     thumbnail=_thumbnail_url(song) or _thumbnail_url(s)
                 ))
+        case "playlist":
+            if own:
+                user = yt.get_user(config.channel_id)
+                if "playlists" not in user:
+                    print("\x1b[31m The configured user has no public playlists or they are not accessible yet. \x1b[0m")
+                    sys.exit(1)
+                public_playlists = user["playlists"]["results"]
+                for playlist_info in public_playlists:
+                    playlist = yt.get_playlist(playlist_info["playlistId"], limit = None)
+                    count = "Count not specified"
+                    if playlist["trackCount"]:
+                        count = str(playlist["trackCount"]) + " tracks"
+                    items.append(
+                        _metadata({
+                            "type" : "playlist",
+                            "id" : playlist["id"],
+                            "title" : playlist["title"],
+                            "sub" : count,
+                        },
+                        year = playlist["year"],
+                        duration = playlist["duration_seconds"],
+                        thumbnail = _thumbnail_url(playlist)
+                    ))
+            else:
+                community_playlists = yt.search(query, filter="community_playlists", limit=30, ignore_spelling=True)
+                featured_playlists = yt.search(query, filter="featured_playlists", limit=30, ignore_spelling=True)
+                playlists = community_playlists + featured_playlists
+                if len(playlists) == 0:
+                    print(f"\x1b[31m Did not find any playlists for this query: {query} \x1b[0m")
+                    sys.exit(1)
+                for playlist in playlists:
+                    count = "Count not specified"
+                    if playlist["itemCount"]:
+                        count = str(playlist["itemCount"]) + " tracks"
+                    items.append(
+                        _metadata({
+                            "type" : playlist["category"],
+                            "id" : playlist["browseId"],
+                            "title" : playlist["title"],
+                            "sub" : count,
+                        },
+                        author = playlist.get("author"),
+                        thumbnail = _thumbnail_url(playlist)
+                    ))
         case _:
             print("will never reach this")
     return items
