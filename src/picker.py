@@ -4,10 +4,39 @@ import sys
 from pathlib import Path
 
 
+def _format_duration(duration):
+    if duration is None or duration == "":
+        return ""
+    if isinstance(duration, str) and ":" in duration:
+        parts = list(map(int, duration.split(":")))
+        if len(parts) == 2:  # MM:SS
+            minutes, seconds = parts
+            total_seconds = minutes * 60 + seconds
+        elif len(parts) == 3:  # HH:MM:SS
+            hours, minutes, seconds = parts
+            total_seconds = hours * 3600 + minutes * 60 + seconds
+        else:
+            return duration
+    else:
+        # Numeric duration in seconds
+        total_seconds = int(float(duration))
+    hours, remainder = divmod(total_seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    if hours > 0:
+        return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
+    return f"{minutes:02d}:{seconds:02d}"
+
 def _preview_fields(item):
-    values = [str(metadata.get(field, "") or "").replace("\t", " ").replace("\n", " ") for field in fields]
     metadata = item.get("metadata") or {}
     fields = ["title", "type", "author", "artists", "album", "release year", "duration"]
+    values = [
+        str(
+            _format_duration(metadata.get(field, "") or item.get(field) or "")
+            if field == "duration"
+            else metadata.get(field, "") or item.get(field) or ""
+        ).replace("\t", " ").replace("\n", " ")
+        for field in fields
+    ]
     values.append(str(item.get("thumbnail") or "").replace("\t", " ").replace("\n", " "))
     return values
 
