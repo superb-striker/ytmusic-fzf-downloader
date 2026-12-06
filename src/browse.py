@@ -146,6 +146,25 @@ def get_tracks_from_album(album_id):
         track["thumbnail"] = _thumbnail_url(track) or artwork
     return tracks, playlist_title, artist_name 
 
+def get_tracks_from_playlist(playlist_id):
+    playlist = yt.get_playlist(playlist_id)
+    tracks = playlist["tracks"]
+    artwork = _thumbnail_url(playlist)
+    album_artists = playlist.get("artists")
+    for track in tracks:
+        track_artists = track.get("artists") or album_artists
+        metadata = {
+            key: value for key, value in {
+                "title": track.get("title"),
+                "artists": _artists_text(track_artists),
+                "album": track["album"]["name"],
+                "duration": track.get("duration") or track.get("length"),
+            }.items() if value is not None and value != ""
+        }
+        track["artists"] = track_artists or []
+        track["metadata"] = metadata
+        track["thumbnail"] = _thumbnail_url(track) or artwork
+    return tracks
 
 def get_items(category, query, own):
     items = []
