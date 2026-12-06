@@ -178,3 +178,52 @@ def download_selected_songs_in_album(selected_tracks, album_dir, force, link_fea
     for track in selected_tracks:
         _download_track(track, album_dir, album_dir.parent.name, album_dir.name,
                         force, link_features, track.get("trackNumber"))
+
+def get_track_directory(track):
+    album = track.get("album")
+    if isinstance(album, dict):
+        album_name = album.get("name")
+    elif isinstance(album, str):
+        album_name = album
+    else:
+        album_name = None
+    artist = primary_artist(track.get("artists"))
+    if album_name:
+        album_artist = artist
+        if isinstance(album, dict) and album.get("artists"):
+            album_artist = primary_artist(album["artists"])
+        directory = (
+            config.music_dir
+            / sanitize(album_artist)
+            / sanitize(album_name)
+        )
+        return directory, album_artist, album_name
+    directory = config.music_dir / sanitize(artist) / "Singles"
+    return directory, artist, "Singles"
+
+def download_selected_songs_in_playlist(selected_tracks, playlist_name, force, link_features=False):
+    playlist_path = config.music_dir / f"{sanitize(playlist_name)}.m3u"
+    existing_entries = set()
+    if playlist_path.exists():
+        for line in playlist_path.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                existing_entries.add(line)
+
+    playlist_entries = []
+    for track in selected_tracks:
+        directory, artist, collection = get_track_directory(track)
+        source = _download_track(track,directory, artist, collection,
+                                 force, link_features, track.get("trackNumber"))
+        if source and source.is_file():
+            relative_path = os.path.relpath(source, config.music_dir)
+            if relative_path not in existing_entries:
+                playlist_entries.append((track, relative_path))
+                existing_entries.add(relative_path)
+
+    # Rewrite the complete playlist, preserving previous entries.
+    with playlist_path.open("w", encoding="utf-8") as playlist:
+        playlist.write("#EXTM3U\n")
+        for relative_path in existing_entries:
+            source = config.music_dir / relative_path
+            playlist.write(f"#EXTINF:-1,{source.stem}\n")
+            playlist.write(f"{relative_path}\n")

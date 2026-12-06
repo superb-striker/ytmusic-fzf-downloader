@@ -1,7 +1,12 @@
 import browse
 import config
 import picker
-from download import download_selected_songs, download_selected_songs_in_album, sanitize
+from download import (
+    download_selected_songs,
+    download_selected_songs_in_album,
+    download_selected_songs_in_playlist,
+    sanitize,
+)
 
 
 def get_album_tracks_and_dir(album):
@@ -46,4 +51,5 @@ def decide_and_download(category, items, force, link_features):
     elif category == "playlist":
         playlist = picker.single_select(items)
         selected_tracks, playlist_name = get_playlist_name_and_tracks(playlist)
+        download_selected_songs_in_playlist(selected_tracks, playlist_name, force, link_features)
 
