@@ -42,12 +42,9 @@ def cached_thumbnail(url):
 
 
 def main(args):
-    labels = ("Title", "Artists", "Album", "Release year", "Duration")
-    values = args[:5]
-    thumbnail_url = args[5] if len(args) > 5 else ""
-    if len(values) > 4 and values[4].isdigit():
-        seconds = int(values[4])
-        values[4] = f"{seconds // 60}:{seconds % 60:02d}"
+    labels = ("Title", "Type", "Author", "Artists", "Album", "Release year", "Duration")
+    values = args[:7]
+    thumbnail_url = args[7] if len(args) > 7 else ""
 
     for label, value in zip(labels, values):
         if value.strip():

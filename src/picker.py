@@ -5,9 +5,9 @@ from pathlib import Path
 
 
 def _preview_fields(item):
-    metadata = item.get("metadata", {"title": item.get("title")})
-    fields = ["title", "artists", "album", "release year", "duration"]
     values = [str(metadata.get(field, "") or "").replace("\t", " ").replace("\n", " ") for field in fields]
+    metadata = item.get("metadata") or {}
+    fields = ["title", "type", "author", "artists", "album", "release year", "duration"]
     values.append(str(item.get("thumbnail") or "").replace("\t", " ").replace("\n", " "))
     return values
 
@@ -15,7 +15,7 @@ def _preview_fields(item):
 _PREVIEW_SCRIPT = Path(__file__).with_name("preview.py").resolve()
 PREVIEW_COMMAND = " ".join((
     shlex.quote(sys.executable), shlex.quote(str(_PREVIEW_SCRIPT)),
-    "{3}", "{4}", "{5}", "{6}", "{7}", "{8}",
+    "{3}", "{4}", "{5}", "{6}", "{7}", "{8}", "{9}", "{10}",
 ))
 
 
