@@ -147,7 +147,7 @@ def get_tracks_from_album(album_id):
     return tracks, playlist_title, artist_name 
 
 def get_tracks_from_playlist(playlist_id):
-    playlist = yt.get_playlist(playlist_id)
+    playlist = yt.get_playlist(playlist_id, limit = None)
     tracks = playlist["tracks"]
     artwork = _thumbnail_url(playlist)
     album_artists = playlist.get("artists")
