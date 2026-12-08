@@ -1,7 +1,10 @@
+import os
 import shlex
 import subprocess
 import sys
 from pathlib import Path
+
+from preview import detect_image_protocol
 
 
 def _format_duration(duration):
@@ -48,6 +51,12 @@ PREVIEW_COMMAND = " ".join((
 ))
 
 
+def _fzf_env():
+    env = os.environ.copy()
+    env.setdefault("YTMUSIC_PREVIEW_IMAGE_PROTOCOL", detect_image_protocol(probe=True))
+    return env
+
+
 def single_select(items):
     lines = [
         f"{i}\t[{item['type'].upper()}] {item['title']} ({item.get('sub', '')})\t" + "\t".join(_preview_fields(item))
@@ -64,6 +73,7 @@ def single_select(items):
         capture_output=True, 
         text=True,
         encoding="utf-8",
+        env=_fzf_env(),
         check=False
     )
     if single_fzf.returncode != 0 or not single_fzf.stdout.strip():
@@ -90,6 +100,7 @@ def multi_select_songs(items, header="TAB: select/unselect song | CTRL-A: select
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env=_fzf_env(),
         check=False
     )
     if multi_fzf.returncode != 0 or not multi_fzf.stdout.strip():
@@ -119,6 +130,7 @@ def multi_select_different_media(items):
         capture_output=True,
         text=True,
         encoding="utf-8",
+        env=_fzf_env(),
         check=False
     )
     if multi_fzf.returncode != 0 or not multi_fzf.stdout.strip():
