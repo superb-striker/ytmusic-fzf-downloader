@@ -157,7 +157,7 @@ def get_tracks_from_playlist(playlist_id):
             key: value for key, value in {
                 "title": track.get("title"),
                 "artists": _artists_text(track_artists),
-                "album": track["album"]["name"],
+                "album": _album_text(track.get("album")),
                 "duration": track.get("duration") or track.get("length"),
             }.items() if value is not None and value != ""
         }
