@@ -8,6 +8,7 @@ from mutagen import MutagenError
 
 import config
 from audio_tags import AUDIO_HANDLERS, read_youtube_id, write_youtube_id
+from lyrics import get_lyrics_for_song
 from ytmusic_client import yt
 
 AUDIO_EXTENSIONS = set(AUDIO_HANDLERS)
@@ -142,6 +143,7 @@ def _download_track(track, directory, canonical_artist, collection, force, link_
                                f"https://youtube.com/watch?v={video_id}"],
                 cwd=directory, check=True,
             )
+            get_lyrics_for_song(video_id, title, directory)
             source = None
             if record.is_file():
                 for line in record.read_text().splitlines():
